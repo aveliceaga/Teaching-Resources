@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self and Peer Assessment Grid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: teacher setup bar on top, editable criteria grid in the middle, feedback boxes below; prints as a clean worksheet */
+:root {
+  --navy: #0B2545;
+  --teal: #0F7C80;
+  --gold: #D99A1E;
+  --bg: #F4F7FA;
+  --surface: #FFFFFF;
+  --ink: #13223A;
+  --muted: #5A6B80;
+  --line: #DCE3EB;
+  --teal-soft: #E3F2F2;
+  --gold-soft: #FBF1DC;
+  --navy-soft: #E4EAF3;
+  --font-display: "Literata", Georgia, "Times New Roman", serif;
+  --font-body: "Lexend", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --navy: #A9C4E8; --teal: #4CC2BE; --gold: #F0C055; --bg: #0A1422; --surface: #122036;
+    --ink: #E6ECF4; --muted: #9AABC0; --line: #233650; --teal-soft: #12313A; --gold-soft: #2E2814; --navy-soft: #1A2B45;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --navy: #A9C4E8; --teal: #4CC2BE; --gold: #F0C055; --bg: #0A1422; --surface: #122036;
+  --ink: #E6ECF4; --muted: #9AABC0; --line: #233650; --teal-soft: #12313A; --gold-soft: #2E2814; --navy-soft: #1A2B45;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+h1, h2 { font-family: var(--font-display); color: var(--navy); margin: 0; text-wrap: balance; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 32px 20px 64px; display: grid; gap: 22px; }
+
+header.top { display: grid; gap: 10px; padding-bottom: 20px; border-bottom: 3px solid var(--gold); }
+.eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); font-weight: 600; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.15; }
+.lede { color: var(--muted); margin: 0; max-width: 64ch; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 14px; }
+.panel h2 { font-family: var(--font-body); font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--navy); }
+.row { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
+.field { display: grid; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 500; }
+.field input, .field select, textarea, .crit-input, .cat-select {
+  font: inherit; font-size: 15px; color: var(--ink); background: var(--bg);
+  border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 10px;
+}
+.field input:focus, .field select:focus, textarea:focus, .crit-input:focus, .cat-select:focus { outline: none; border-color: var(--teal); }
+.grow { flex: 1; min-width: 220px; }
+.grow input { width: 100%; }
+
+.seg { display: inline-flex; border: 1.5px solid var(--teal); border-radius: 999px; overflow: hidden; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { padding: 7px 16px; cursor: pointer; font-weight: 500; font-size: 14.5px; color: var(--teal); }
+.seg input:checked + label { background: var(--teal); color: var(--surface); }
+.seg input:focus-visible + label { outline: 3px solid var(--gold); outline-offset: -3px; }
+
+.btn { font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; background: transparent; color: var(--navy);
+  border: 1.5px solid var(--line); border-radius: 8px; padding: 7px 14px; }
+.btn:hover { border-color: var(--navy); }
+.btn.primary { background: var(--navy); color: var(--surface); border-color: var(--navy); }
+.btn.warn { border-color: var(--gold); background: var(--gold-soft); }
+.btn:focus-visible, .rate:focus-visible, .del:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.status { font-size: 14px; color: var(--teal); }
+
+/* Worksheet */
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: grid; gap: 18px; }
+.sheet-head { display: grid; gap: 12px; }
+.sheet-title { font-family: var(--font-display); font-size: 22px; color: var(--navy); font-weight: 700; }
+.task-line { color: var(--muted); font-size: 15px; margin: 0; }
+.task-line b { color: var(--ink); font-weight: 500; }
+.names { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.names .field input { width: 100%; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+
+.grid-wrap { overflow-x: auto; }
+table.grid { width: 100%; border-collapse: collapse; min-width: 600px; }
+table.grid th, table.grid td { border-bottom: 1px solid var(--line); padding: 10px; vertical-align: middle; text-align: left; }
+table.grid thead th { background: var(--navy-soft); color: var(--navy); font-size: 14px; font-weight: 600; }
+table.grid thead th.rc { text-align: center; width: 1%; white-space: nowrap; }
+td.num { width: 28px; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 14px; }
+td.crit .crit-in { display: grid; gap: 6px; }
+.tag { justify-self: start; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; }
+.tag.content { background: var(--teal-soft); color: var(--teal); }
+.tag.ca { background: var(--gold-soft); color: var(--navy); }
+.tag.org { background: var(--navy-soft); color: var(--navy); }
+.tag.lang { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.crit-text { font-size: 15.5px; }
+.edit-line { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
+.crit-input { width: 100%; background: var(--bg); }
+.cat-select { font-size: 13px; padding: 6px 8px; }
+.del { font: inherit; background: transparent; border: 1.5px solid var(--line); color: var(--muted); border-radius: 8px; width: 34px; height: 34px; cursor: pointer; font-size: 18px; line-height: 1; }
+.del:hover { border-color: var(--gold); color: var(--ink); }
+
+td.rates { text-align: center; white-space: nowrap; }
+.rates-in { display: inline-flex; gap: 6px; }
+.rate { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--muted);
+  display: inline-grid; place-items: center; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; padding: 0; }
+.rate:hover { border-color: var(--teal); }
+.rate[aria-checked="true"] { background: var(--teal); border-color: var(--teal); color: var(--surface); }
+.rate svg { width: 22px; height: 22px; }
+.rate.mini { width: 26px; height: 26px; cursor: default; font-size: 12px; }
+.rate.mini svg { width: 16px; height: 16px; }
+
+.feedback { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.box { border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
+.box.self { border-top: 4px solid var(--teal); }
+.box.peer { border-top: 4px solid var(--gold); }
+.box h3 { margin: 0; font-family: var(--font-display); color: var(--navy); font-size: 17px; }
+.box label { display: grid; gap: 4px; font-size: 13.5px; color: var(--muted); font-weight: 500; }
+textarea { width: 100%; min-height: 58px; resize: vertical; line-height: 1.45; }
+
+.hint { font-size: 13.5px; color: var(--muted); margin: 0; }
+footer { font-size: 13px; color: var(--muted); max-width: 72ch; }
+
+@media (max-width: 720px) {
+  .feedback { grid-template-columns: 1fr; }
+  .sheet { padding: 18px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  :root { --bg: #fff; --surface: #fff; --ink: #000; --muted: #444; --line: #999; color-scheme: light; }
+  body { background: #fff; font-size: 12.5px; }
+  .no-print, .edit-line, td.del-cell, th.del-cell { display: none !important; }
+  .wrap { padding: 0; max-width: none; gap: 10px; }
+  .sheet { border: none; padding: 0; gap: 12px; }
+  .print-only { display: inline-block !important; }
+  input, textarea { border: none !important; border-bottom: 1px solid #999 !important; border-radius: 0 !important; background: #fff !important; padding: 2px 0 !important; }
+  textarea { min-height: 60px; resize: none; }
+  .rate { width: 28px; height: 28px; border-color: #888; }
+  .rate[aria-checked="true"] { background: #ddd; color: #000; }
+  table.grid thead th { background: #eee; color: #000; }
+  table.grid { min-width: 0; }
+  tr, .box { break-inside: avoid; }
+}
+.print-only { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top no-print">
+    <div class="eyebrow">Teacher toolkit</div>
+    <h1>Self and Peer Assessment Grid</h1>
+    <p class="lede">Load an example for your genre, then edit the criteria to match the objectives of your writing lesson. Print it as a worksheet, or let learners fill it in on screen.</p>
+  </header>
+
+  <section class="panel no-print" aria-labelledby="setup-h">
+    <h2 id="setup-h">Set up for your lesson</h2>
+    <div class="row">
+      <div class="seg" role="radiogroup" aria-label="Learner level">
+        <input type="radio" name="level" id="lvl-primary" value="primary">
+        <label for="lvl-primary">Primary</label>
+        <input type="radio" name="level" id="lvl-secondary" value="secondary">
+        <label for="lvl-secondary">Secondary</label>
+      </div>
+      <div class="field">
+        <label for="preset">Example criteria</label>
+        <select id="preset"></select>
+      </div>
+      <button class="btn" id="load-btn" type="button">Load example</button>
+    </div>
+    <div class="row">
+      <div class="field grow">
+        <label for="task-in">Writing task or lesson objective</label>
+        <input id="task-in" type="text" placeholder="Write an email to a friend about your weekend">
+      </div>
+    </div>
+    <div class="row">
+      <div class="seg" role="radiogroup" aria-label="Mode">
+        <input type="radio" name="mode" id="mode-edit" value="edit">
+        <label for="mode-edit">Edit criteria</label>
+        <input type="radio" name="mode" id="mode-use" value="use">
+        <label for="mode-use">Use with learners</label>
+      </div>
+      <button class="btn primary" id="print-btn" type="button">Print worksheet</button>
+      <button class="btn" id="clear-btn" type="button">Clear answers</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+    <p class="hint">Tip: keep to four to six criteria, and write them in language your learners understand.</p>
+  </section>
+
+  <section class="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <div class="sheet-title" id="sheet-title">Self and Peer Assessment</div>
+      <p class="task-line" id="task-line"></p>
+      <div class="names">
+        <div class="field"><label for="writer" id="writer-lbl">Writer</label><input id="writer" type="text" data-field="writer"></div>
+        <div class="field"><label for="reviewer" id="reviewer-lbl">Peer reviewer</label><input id="reviewer" type="text" data-field="reviewer"></div>
+        <div class="field"><label for="date">Date</label><input id="date" type="text" data-field="date"></div>
+      </div>
+    </div>
+
+    <div class="legend" id="legend"></div>
+
+    <div class="grid-wrap">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col" id="crit-h">Criteria</th>
+            <th scope="col" class="rc" id="self-h">Self</th>
+            <th scope="col" class="rc" id="peer-h">Peer</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="no-print" id="add-wrap"><button class="btn" id="add-btn" type="button">Add a criterion</button></div>
+
+    <div class="feedback" id="feedback"></div>
+  </section>
+
+  <footer class="no-print">Secondary criteria are grouped by the four Cambridge English writing assessment subscales: Content, Communicative Achievement, Organisation and Language. Primary uses learner friendly names for the same areas.</footer>
+</div>
+
+<script>
+const CATS = {
+  primary:   { content: "Ideas", ca: "Reader", org: "Order", lang: "Language" },
+  secondary: { content: "Content", ca: "Communicative Achievement", org: "Organisation", lang: "Language" }
+};
+
+const PRESETS = {
+  primary: {
+    story: { name: "Story", rows: [
+      ["org", "My story has a beginning, a middle and an end"],
+      ["content", "I describe the characters and the place"],
+      ["org", "I use and, but, then and after that"],
+      ["lang", "I use verbs in the past"],
+      ["lang", "I start sentences with a capital letter and end with a full stop"]
+    ]},
+    email: { name: "Email to a friend", rows: [
+      ["ca", "I say hello and goodbye to my friend"],
+      ["content", "I answer all the questions in the task"],
+      ["content", "I give a reason with because"],
+      ["lang", "I check my spelling"],
+      ["lang", "I use capital letters for names and places"]
+    ]},
+    describe: { name: "Description", rows: [
+      ["content", "I say what it looks like"],
+      ["lang", "I use adjectives (big, small, colourful)"],
+      ["lang", "I use there is and there are"],
+      ["org", "I write in the right order: first, next, finally"],
+      ["lang", "I use capital letters and full stops"]
+    ]},
+    blank: { name: "Blank grid", rows: [["content", ""], ["org", ""], ["lang", ""], ["lang", ""]] }
+  },
+  secondary: {
+    email: { name: "Email (B1 Preliminary)", rows: [
+      ["content", "I respond to all four notes in the task"],
+      ["ca", "My tone is friendly and suits the reader"],
+      ["org", "I use paragraphs and a suitable opening and closing"],
+      ["org", "I connect ideas with a range of linking words"],
+      ["lang", "I use everyday vocabulary accurately"],
+      ["lang", "I use simple and some complex sentences with control"]
+    ]},
+    story: { name: "Story (B1 Preliminary)", rows: [
+      ["content", "My story clearly connects to the given title or first sentence"],
+      ["ca", "My story holds the reader's attention"],
+      ["org", "Events follow a clear sequence with time expressions"],
+      ["lang", "I use narrative tenses (past simple, past continuous, past perfect)"],
+      ["lang", "I use descriptive adjectives and adverbs"]
+    ]},
+    essay: { name: "Opinion essay (B2 First)", rows: [
+      ["content", "I develop both notes and add an idea of my own"],
+      ["ca", "My register is neutral or formal and my opinion is clear"],
+      ["org", "I have an introduction, body paragraphs and a conclusion"],
+      ["org", "I use linkers for addition and contrast (moreover, however)"],
+      ["lang", "I use a range of vocabulary, including less common words"],
+      ["lang", "I use complex sentences with good control"]
+    ]},
+    article: { name: "Article (B2 First)", rows: [
+      ["content", "I answer every question in the task"],
+      ["ca", "My title and opening engage the reader"],
+      ["ca", "I speak to the reader directly (questions, you)"],
+      ["org", "Each paragraph has one clear main idea"],
+      ["lang", "I use a range of vocabulary and expressions"]
+    ]},
+    blank: { name: "Blank grid", rows: [["content", ""], ["ca", ""], ["org", ""], ["lang", ""]] }
+  }
+};
+
+const SCALES = {
+  primary:   [{ v: 1, label: "Not yet", face: "sad" }, { v: 2, label: "Nearly", face: "flat" }, { v: 3, label: "Yes", face: "happy" }],
+  secondary: [{ v: 1, label: "Not yet" }, { v: 2, label: "Partly" }, { v: 3, label: "Mostly" }, { v: 4, label: "Fully" }]
+};
+
+function faceSVG(kind) {
+  const mouth = kind === "happy" ? "M8 14.5 Q12 18 16 14.5" : kind === "sad" ? "M8 16.5 Q12 13 16 16.5" : "M8.5 15.5 L15.5 15.5";
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r=".9" fill="currentColor" stroke="none"/><path d="${mouth}"/></svg>`;
+}
+
+const KEY = "pw-assessment-grid-v1";
+let uid = 0;
+const mkRow = ([cat, text]) => ({ id: "r" + (++uid), cat, text, self: null, peer: null });
+
+let state = {
+  level: "primary", mode: "edit", preset: "story", task: "",
+  rows: PRESETS.primary.story.rows.map(mkRow), fields: {}
+};
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY));
+  if (saved && Array.isArray(saved.rows)) { state = Object.assign(state, saved); uid = state.rows.length + 100; }
+} catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const statusEl = $("status");
+function flash(msg) { statusEl.textContent = msg; clearTimeout(flash.t); flash.t = setTimeout(() => statusEl.textContent = "", 2800); }
+
+function fillPresetSelect() {
+  const p = PRESETS[state.level];
+  $("preset").innerHTML = Object.entries(p).map(([k, o]) => `<option value="${k}">${o.name}</option>`).join("");
+  if (!p[state.preset]) state.preset = Object.keys(p)[0];
+  $("preset").value = state.preset;
+}
+
+function rateButtons(row, who) {
+  const scale = SCALES[state.level];
+  const name = who === "self" ? "Self" : "Peer";
+  return `<div class="rates-in" role="radiogroup" aria-label="${name} rating for criterion">` + scale.map(s =>
+    `<button type="button" class="rate" role="radio" aria-checked="${row[who] === s.v}" aria-label="${s.label}" title="${s.label}" data-id="${row.id}" data-who="${who}" data-v="${s.v}">${s.face ? faceSVG(s.face) : s.v}</button>`
+  ).join("") + `</div>`;
+}
+
+function render() {
+  const lvl = state.level, editing = state.mode === "edit";
+  const cats = CATS[lvl];
+  document.querySelectorAll('input[name="level"]').forEach(r => r.checked = r.value === lvl);
+  document.querySelectorAll('input[name="mode"]').forEach(r => r.checked = r.value === state.mode);
+  $("task-in").value = state.task;
+  $("task-line").innerHTML = state.task ? `Task: <b>${esc(state.task)}</b>` : "Task: ______________________________";
+
+  const prim = lvl === "primary";
+  $("crit-h").textContent = prim ? "I can..." : "Criteria";
+  $("self-h").textContent = prim ? "Me" : "Self";
+  $("peer-h").textContent = prim ? "My partner" : "Peer";
+  $("writer-lbl").textContent = prim ? "My name" : "Writer";
+  $("reviewer-lbl").textContent = prim ? "My partner's name" : "Peer reviewer";
+  $("sheet-title").textContent = prim ? "How did I do?" : "Self and Peer Assessment";
+
+  $("legend").innerHTML = "<b style=\"color:var(--navy);font-weight:600\">Key:</b> " + SCALES[lvl].map(s =>
+    `<span><span class="rate mini" aria-hidden="true">${s.face ? faceSVG(s.face) : s.v}</span>${s.label}</span>`).join("");
+
+  $("rows").innerHTML = state.rows.map((r, i) => {
+    const catOpts = Object.entries(cats).map(([k, v]) => `<option value="${k}" ${r.cat === k ? "selected" : ""}>${v}</option>`).join("");
+    const critCell = editing
+      ? `<div class="edit-line">
+           <select class="cat-select" data-id="${r.id}" data-edit="cat" aria-label="Area for criterion ${i + 1}">${catOpts}</select>
+           <input class="crit-input" type="text" value="${esc(r.text)}" placeholder="${prim ? "I can..." : "Type a criterion linked to your objective"}" data-id="${r.id}" data-edit="text" aria-label="Criterion ${i + 1}">
+           <button type="button" class="del" data-del="${r.id}" aria-label="Remove criterion ${i + 1}" title="Remove">&times;</button>
+         </div>
+         <span class="tag ${r.cat} print-only">${cats[r.cat]}</span><span class="crit-text print-only">${esc(r.text) || "&nbsp;"}</span>`
+      : `<span class="tag ${r.cat}">${cats[r.cat]}</span><span class="crit-text">${esc(r.text) || "&nbsp;"}</span>`;
+    return `<tr><td class="num">${i + 1}</td><td class="crit"><div class="crit-in">${critCell}</div></td><td class="rates">${rateButtons(r, "self")}</td><td class="rates">${rateButtons(r, "peer")}</td></tr>`;
+  }).join("");
+
+  $("add-wrap").style.display = editing ? "" : "none";
+
+  const F = state.fields;
+  const ta = (key, label) => `<label>${label}<textarea data-field="${key}">${esc(F[key] || "")}</textarea></label>`;
+  $("feedback").innerHTML = prim
+    ? `<div class="box self"><h3>About my writing</h3>${ta("proud", "I am proud of...")}${ta("goal", "Next time I will...")}</div>
+       <div class="box peer"><h3>Two stars and a wish</h3>${ta("star1", "Star 1: I like...")}${ta("star2", "Star 2: I like...")}${ta("wish", "Wish: Next time you could...")}</div>`
+    : `<div class="box self"><h3>Self reflection</h3>${ta("proud", "What I did well")}${ta("goal", "My goal for the next draft")}</div>
+       <div class="box peer"><h3>Peer feedback</h3>${ta("star1", "Strengths of this text")}${ta("wish", "One thing to improve, and how")}${ta("question", "A question for the writer")}</div>`;
+
+  ["writer", "reviewer", "date"].forEach(k => $(k === "reviewer" ? "reviewer" : k).value = F[k] || "");
+  fillPresetSelect();
+}
+
+/* Events */
+document.querySelectorAll('input[name="level"]').forEach(r => r.addEventListener("change", () => {
+  state.level = r.value;
+  state.preset = Object.keys(PRESETS[r.value])[0];
+  state.rows = PRESETS[r.value][state.preset].rows.map(mkRow);
+  save(); render(); flash(`${r.value === "primary" ? "Primary" : "Secondary"} example loaded`);
+}));
+document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener("change", () => { state.mode = r.value; save(); render(); }));
+$("preset").addEventListener("change", e => { state.preset = e.target.value; save(); });
+$("task-in").addEventListener("input", e => {
+  state.task = e.target.value; save();
+  $("task-line").innerHTML = state.task ? `Task: <b>${esc(state.task)}</b>` : "Task: ______________________________";
+});
+
+let loadArmed = false;
+$("load-btn").addEventListener("click", () => {
+  const btn = $("load-btn");
+  if (!loadArmed) {
+    loadArmed = true; btn.textContent = "Replace current criteria?"; btn.classList.add("warn");
+    setTimeout(() => { loadArmed = false; btn.textContent = "Load example"; btn.classList.remove("warn"); }, 3000);
+    return;
+  }
+  loadArmed = false; btn.textContent = "Load example"; btn.classList.remove("warn");
+  state.rows = PRESETS[state.level][state.preset].rows.map(mkRow);
+  state.mode = "edit"; save(); render(); flash("Example loaded. Edit it to fit your objectives.");
+});
+
+$("add-btn").addEventListener("click", () => {
+  if (state.rows.length >= 10) { flash("Ten criteria is the maximum"); return; }
+  state.rows.push(mkRow(["content", ""])); save(); render();
+  const inputs = document.querySelectorAll(".crit-input"); inputs[inputs.length - 1].focus();
+});
+
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.edit === "text") { const r = state.rows.find(x => x.id === t.dataset.id); if (r) { r.text = t.value; save(); } }
+  if (t.dataset.field) { state.fields[t.dataset.field] = t.value; save(); }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.edit === "cat") {
+    const r = state.rows.find(x => x.id === t.dataset.id);
+    if (r) { r.cat = t.value; save(); render(); }
+  }
+});
+document.addEventListener("click", e => {
+  const del = e.target.closest("[data-del]");
+  if (del) { state.rows = state.rows.filter(r => r.id !== del.dataset.del); save(); render(); return; }
+  const b = e.target.closest(".rate[data-id]");
+  if (b) {
+    const r = state.rows.find(x => x.id === b.dataset.id);
+    const v = Number(b.dataset.v);
+    r[b.dataset.who] = r[b.dataset.who] === v ? null : v;
+    save(); render();
+    const again = document.querySelector(`.rate[data-id="${b.dataset.id}"][data-who="${b.dataset.who}"][data-v="${v}"]`);
+    if (again) again.focus();
+  }
+});
+
+let clearArmed = false;
+$("clear-btn").addEventListener("click", () => {
+  const btn = $("clear-btn");
+  if (!clearArmed) {
+    clearArmed = true; btn.textContent = "Click again to clear"; btn.classList.add("warn");
+    setTimeout(() => { clearArmed = false; btn.textContent = "Clear answers"; btn.classList.remove("warn"); }, 3000);
+    return;
+  }
+  clearArmed = false; btn.textContent = "Clear answers"; btn.classList.remove("warn");
+  state.rows.forEach(r => { r.self = null; r.peer = null; });
+  state.fields = {}; save(); render(); flash("Ratings and comments cleared. Criteria kept.");
+});
+
+$("print-btn").addEventListener("click", () => {
+  try { window.print(); } catch (e) { flash("Printing is blocked here. Open the file in your browser to print."); }
+});
+
+render();
+</script>
+</body>
+</html>
